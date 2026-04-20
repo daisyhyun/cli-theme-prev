@@ -25,7 +25,26 @@ cd "$HERE"
 THEME_SLUG=""
 ACTION="install"
 
+# scaffold-only state
+SCAFFOLD_SLUG=""
+SCAFFOLD_NAME=""
+SCAFFOLD_PALETTE="teal-cyber"
+SCAFFOLD_IMAGE=""
+SCAFFOLD_GREETINGS=""
+SCAFFOLD_FORCE=0
+
+list_presets() {
+  local p base
+  for p in themes/_presets/*.json; do
+    [ -f "$p" ] || continue
+    base="$(basename "$p" .json)"
+    printf '%s\n' "$base"
+  done
+}
+
 usage() {
+  local presets
+  presets="$(list_presets | paste -sd, - 2>/dev/null || list_presets | tr '\n' ',' | sed 's/,$//')"
   cat <<EOF
 cli-theme-kit installer
 
@@ -35,6 +54,13 @@ Usage:
   bash install.sh                    interactive theme picker
   bash install.sh --list             list available themes
   bash install.sh --help             show this help
+
+  bash install.sh --scaffold=<slug> [--name=<display>] [--palette=<preset>]
+                  [--image=<path>] [--greetings=<file|inline>] [--force]
+      create a new theme from a palette preset
+
+  Available presets: ${presets:-(none)}
+  (run: ls themes/_presets/)
 
 Themes live under themes/<slug>/. See docs/THEMING.md for authoring guide.
 EOF
@@ -52,6 +78,31 @@ while [ $# -gt 0 ]; do
       ;;
     --list)
       ACTION="list"
+      shift
+      ;;
+    --scaffold=*)
+      ACTION="scaffold"
+      SCAFFOLD_SLUG="${1#--scaffold=}"
+      shift
+      ;;
+    --name=*)
+      SCAFFOLD_NAME="${1#--name=}"
+      shift
+      ;;
+    --palette=*)
+      SCAFFOLD_PALETTE="${1#--palette=}"
+      shift
+      ;;
+    --image=*)
+      SCAFFOLD_IMAGE="${1#--image=}"
+      shift
+      ;;
+    --greetings=*)
+      SCAFFOLD_GREETINGS="${1#--greetings=}"
+      shift
+      ;;
+    --force)
+      SCAFFOLD_FORCE=1
       shift
       ;;
     --help|-h)
@@ -93,6 +144,234 @@ list_themes() {
 
 if [ "$ACTION" = "list" ]; then
   list_themes
+  exit 0
+fi
+
+# ---- scaffold ----------------------------------------------------------
+slug_to_title() {
+  # my-char -> My Char
+  echo "$1" | awk -F- 'BEGIN{OFS=" "} {for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2); print}'
+}
+
+generate_banner() {
+  local name="$1" dest="$2" accent_hex="$3"
+  # strip leading #
+  accent_hex="${accent_hex#\#}"
+  local r g b
+  r=$((16#${accent_hex:0:2}))
+  g=$((16#${accent_hex:2:2}))
+  b=$((16#${accent_hex:4:2}))
+  local ansi_on ansi_off esc
+  esc=$(printf '\033')
+  ansi_on=$(printf '%s[38;2;%d;%d;%dm' "$esc" "$r" "$g" "$b")
+  ansi_off=$(printf '%s[0m' "$esc")
+
+  if command -v figlet >/dev/null 2>&1; then
+    {
+      printf '%s\n' "$ansi_on"
+      figlet -f standard "$name" 2>/dev/null || figlet "$name"
+      printf '%s\n' "$ansi_off"
+    } > "$dest"
+  else
+    # fallback box
+    local width=60
+    local line_top name_len lpad rpad
+    line_top=$(printf '%*s' "$width" '' | tr ' ' '=')
+    name_len=${#name}
+    if [ "$name_len" -ge "$width" ]; then
+      lpad=0
+      rpad=0
+    else
+      lpad=$(( (width - name_len) / 2 ))
+      rpad=$(( width - name_len - lpad ))
+    fi
+    {
+      printf '%s\n' "$ansi_on"
+      printf '%s\n' "$line_top"
+      printf '%*s%s%*s\n' "$lpad" '' "$name" "$rpad" ''
+      printf '%s\n' "$line_top"
+      printf '%s\n' "$ansi_off"
+    } > "$dest"
+  fi
+}
+
+write_greetings() {
+  local input="$1" dest="$2" fallback_name="$3"
+  if [ -z "$input" ]; then
+    printf 'Hello from %s!\n' "$fallback_name" > "$dest"
+    return
+  fi
+  if [ -f "$input" ]; then
+    cp -f "$input" "$dest"
+    if [ ! -s "$dest" ]; then
+      printf 'Hello from %s!\n' "$fallback_name" > "$dest"
+    fi
+    return
+  fi
+  # inline: split on ; or newline, drop blank lines, ensure trailing newline
+  printf '%s\n' "$input" | tr ';' '\n' | sed '/^[[:space:]]*$/d' > "$dest"
+  if [ ! -s "$dest" ]; then
+    printf 'Hello from %s!\n' "$fallback_name" > "$dest"
+  fi
+}
+
+do_scaffold() {
+  # 1. slug validation
+  if ! [[ "$SCAFFOLD_SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+    echo "ERROR: invalid slug '$SCAFFOLD_SLUG'. Must match ^[a-z0-9][a-z0-9-]*$ (kebab-case, lowercase)." >&2
+    exit 2
+  fi
+  case "$SCAFFOLD_SLUG" in _*)
+    echo "ERROR: slug cannot start with '_' (reserved for internal resources)." >&2
+    exit 2
+    ;;
+  esac
+
+  # 2. collision
+  local DEST="$HERE/themes/$SCAFFOLD_SLUG"
+  if [ -d "$DEST" ]; then
+    if [ "$SCAFFOLD_FORCE" -ne 1 ]; then
+      echo "ERROR: themes/$SCAFFOLD_SLUG already exists. Use --force to overwrite." >&2
+      exit 1
+    fi
+    rm -rf "$DEST"
+  fi
+
+  # 3. preset
+  local PRESET="$HERE/themes/_presets/$SCAFFOLD_PALETTE.json"
+  if [ ! -f "$PRESET" ]; then
+    echo "ERROR: preset not found: $SCAFFOLD_PALETTE" >&2
+    echo "Available presets:" >&2
+    list_presets | sed 's/^/  /' >&2
+    exit 2
+  fi
+
+  # 4. image
+  local IMG_EXT=""
+  if [ -n "$SCAFFOLD_IMAGE" ]; then
+    if [ ! -f "$SCAFFOLD_IMAGE" ]; then
+      echo "ERROR: --image file not found: $SCAFFOLD_IMAGE" >&2
+      exit 2
+    fi
+    local lower
+    lower="$(echo "$SCAFFOLD_IMAGE" | awk '{print tolower($0)}')"
+    case "$lower" in
+      *.jpg)  IMG_EXT="jpg"  ;;
+      *.jpeg) IMG_EXT="jpeg" ;;
+      *.png)  IMG_EXT="png"  ;;
+      *.webp) IMG_EXT="webp" ;;
+      *.gif)  IMG_EXT="gif"  ;;
+      *.bmp)  IMG_EXT="bmp"  ;;
+      *.tif)  IMG_EXT="tif"  ;;
+      *.tiff) IMG_EXT="tiff" ;;
+      *)
+        echo "ERROR: unsupported image extension. Allowed: jpg jpeg png webp gif bmp tif tiff" >&2
+        exit 2
+        ;;
+    esac
+  fi
+
+  # 5. name inference
+  if [ -z "$SCAFFOLD_NAME" ]; then
+    SCAFFOLD_NAME="$(slug_to_title "$SCAFFOLD_SLUG")"
+  fi
+
+  # 6. jq required
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "ERROR: jq is required for --scaffold. Install via 'choco install jq' / 'scoop install jq' / 'winget install jqlang.jq'." >&2
+    exit 2
+  fi
+
+  # 7. create
+  mkdir -p "$DEST"
+
+  local PRESET_NAME
+  PRESET_NAME="$(jq -r '.presetName // "custom"' "$PRESET")"
+
+  # theme.json
+  jq --arg slug "$SCAFFOLD_SLUG" \
+     --arg name "$SCAFFOLD_NAME" \
+     --arg label "> $SCAFFOLD_SLUG" \
+     --arg desc "Scaffolded by cli-theme-kit, palette: $PRESET_NAME" \
+     '.theme * {
+        slug: $slug,
+        name: $name,
+        description: $desc,
+        version: "0.1.0",
+        author: "BYOC",
+        statusline: (.theme.statusline + {leftLabel: $label})
+      }' \
+     "$PRESET" > "$DEST/theme.json"
+
+  # scheme.json
+  jq --arg name "$SCAFFOLD_NAME" '.scheme * {name: $name}' "$PRESET" > "$DEST/scheme.json"
+
+  # banner.txt
+  local ACCENT
+  ACCENT="$(jq -r '.theme.palette.accentPrimary' "$PRESET")"
+  generate_banner "$SCAFFOLD_NAME" "$DEST/banner.txt" "$ACCENT"
+
+  # greetings.txt
+  write_greetings "$SCAFFOLD_GREETINGS" "$DEST/greetings.txt" "$SCAFFOLD_NAME"
+
+  # templates: copy as-is (render-claude-assets.sh handles placeholders at install time)
+  cp -f "$HERE/themes/_template/slash-command.md" "$DEST/slash-command.md"
+  cp -f "$HERE/themes/_template/output-style.md"  "$DEST/output-style.md"
+
+  # background.placeholder.md: inline-substitute {{THEME_SLUG}} so the file reads right
+  # without waiting for render step (render only touches commands/output-styles).
+  sed -e "s/{{THEME_SLUG}}/$SCAFFOLD_SLUG/g" \
+      -e "s/{{THEME_NAME}}/$SCAFFOLD_NAME/g" \
+      "$HERE/themes/_template/background.placeholder.md" \
+      > "$DEST/background.placeholder.md"
+
+  # optional image
+  if [ -n "$SCAFFOLD_IMAGE" ] && [ -n "$IMG_EXT" ]; then
+    cp -f "$SCAFFOLD_IMAGE" "$DEST/background.$IMG_EXT"
+  fi
+
+  # validate generated JSON
+  if ! jq empty "$DEST/theme.json" 2>/dev/null; then
+    echo "ERROR: generated theme.json is invalid." >&2
+    exit 1
+  fi
+  if ! jq empty "$DEST/scheme.json" 2>/dev/null; then
+    echo "ERROR: generated scheme.json is invalid." >&2
+    exit 1
+  fi
+
+  # summary
+  local G_LINES
+  G_LINES="$(wc -l < "$DEST/greetings.txt" | tr -d ' ')"
+  echo "OK themes/$SCAFFOLD_SLUG/ created"
+  echo "  - theme.json    (palette: $PRESET_NAME)"
+  echo "  - scheme.json"
+  if command -v figlet >/dev/null 2>&1; then
+    echo "  - banner.txt    (figlet)"
+  else
+    echo "  - banner.txt    (fallback-box; install 'figlet' for ASCII art)"
+  fi
+  echo "  - greetings.txt ($G_LINES line(s))"
+  echo "  - slash-command.md"
+  echo "  - output-style.md"
+  echo "  - background.placeholder.md"
+  if [ -n "$IMG_EXT" ]; then
+    echo "  - background.$IMG_EXT"
+  fi
+  echo
+  echo "Next:"
+  echo "  bash install.sh --theme=$SCAFFOLD_SLUG"
+  echo
+  echo "Customize later:"
+  echo "  themes/$SCAFFOLD_SLUG/theme.json      - palette, statusline labels"
+  echo "  themes/$SCAFFOLD_SLUG/banner.txt      - ASCII art / ANSI colors"
+  echo "  themes/$SCAFFOLD_SLUG/greetings.txt   - one line per greeting"
+  echo "  themes/$SCAFFOLD_SLUG/output-style.md - Claude tone"
+  echo "See docs/THEMING.md for full field reference."
+}
+
+if [ "$ACTION" = "scaffold" ]; then
+  do_scaffold
   exit 0
 fi
 

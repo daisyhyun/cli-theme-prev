@@ -1,0 +1,23 @@
+{
+  "background": "#0A1419",
+  "foreground": "#CFF6F4",
+  "cursorColor": "#39C5BB",
+  "selectionBackground": "#204048",
+  "black": "#0A1419",
+  "red": "#E06C75",
+  "green": "#7ED4B0",
+  "yellow": "#F3E96B",
+  "blue": "#6EC1D6",
+  "purple": "#C678DD",
+  "cyan": "#39C5BB",
+  "white": "#CFF6F4",
+  "brightBlack": "#4C6068",
+  "brightRed": "#EF8891",
+  "brightGreen": "#A3E8C6",
+  "brightYellow": "#F7F29C",
+  "brightBlue": "#8FD1E3",
+  "brightPurple": "#D89AE8",
+  "brightCyan": "#79E8DE",
+  "brightWhite": "#ECFFFD",
+  "name": "E2E Test"
+}
