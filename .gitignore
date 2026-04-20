@@ -3,3 +3,11 @@ themes/*/background.*
 *.bak.*
 .DS_Store
 Thumbs.db
+
+# test/QA/verify artifacts (never commit)
+themes/e2e-*
+themes/qa-*
+themes/verify-*
+themes/_test*
+themes/zf-*
+themes/r1-*
