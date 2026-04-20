@@ -2,10 +2,22 @@
 
 Windows Terminal + Claude Code를 한 테마로 동시에 꾸미기 위한 설치 키트.
 팔레트, ASCII 배너, 인사말, slash command, output style을 테마 하나에 모아
-`install.sh --theme=<name>` 한 줄로 적용·해제·교체한다.
+`install.sh --theme=<slug>` 한 줄로 적용·해제·교체한다.
 
-샘플 테마 2개(`default-dark`, `neon-sakura`) 포함. 직접 테마를 만들고 싶으면
-[`docs/THEMING.md`](docs/THEMING.md)의 튜토리얼 참고.
+## 30초 퀵스타트
+
+```bash
+git clone https://github.com/<your-account>/cli-theme-kit.git
+cd cli-theme-kit
+bash install.sh --scaffold=my-char --name="My Char" --palette=teal-cyber
+bash install.sh --theme=my-char
+# Windows Terminal 재시작 → Claude Code 새 세션 → /config → output-style my-char → /my-char
+```
+
+위 4줄이면 "내 캐릭터" 테마(이름·팔레트·배너·인사말·슬래시 커맨드·output
+style·Windows Terminal 컬러 스킴)가 전부 생성·적용된다. 이미지까지 걸고 싶다면
+`--image=~/Pictures/my-char.png`를, 인사말을 직접 쓰고 싶다면
+`--greetings="안녕;또 왔네"` 또는 파일 경로를 추가하면 된다.
 
 ## 요구사항
 
@@ -14,38 +26,73 @@ Windows Terminal + Claude Code를 한 테마로 동시에 꾸미기 위한 설�
 - [`jq`](https://jqlang.github.io/jq/) — `choco install jq` / `scoop install jq` / `winget install jqlang.jq`
 - PowerShell (Windows 기본 포함)
 - [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) (설치 후 1회 이상 실행해 `~/.claude/`가 생성된 상태)
+- (선택) [`figlet`](http://www.figlet.org/) — 없으면 박스 배너로 자동 폴백
 
-## 설치
+## 샘플 테마 바로 써보기
 
-```bash
-git clone https://github.com/<your-account>/cli-theme-kit.git
-cd cli-theme-kit
-bash install.sh --theme=default-dark
-```
-
-`--theme` 생략 시 대화형 메뉴에서 선택.
+scaffold 없이 그냥 내장 샘플을 깔아보고 싶다면:
 
 ```bash
-bash install.sh            # 번호로 테마 선택
-bash install.sh --list     # 테마 목록만 출력
-bash install.sh --help     # 사용법
+bash install.sh --theme=default-dark     # 차분한 slate/teal
+bash install.sh --theme=neon-sakura      # 핑크 네온 데모
+bash install.sh --list                   # 사용 가능한 테마 목록
+bash install.sh                          # 대화형 선택
+bash install.sh --help                   # 사용법
 ```
 
-### 설치 후 활성화 (3단계)
+## 팔레트 프리셋 카탈로그
+
+`--scaffold=<slug> --palette=<preset>`에 쓸 수 있는 내장 팔레트 5종:
+
+| 프리셋 | 분위기 | `accentPrimary` |
+|---|---|---|
+| `teal-cyber` | 사이버펑크 틸/시안 | `#39C5BB` |
+| `pink-neon` | 분홍 네온, 따뜻한 팝 | `#FF5DA2` |
+| `green-matrix` | 매트릭스 그린, 클래식 터미널 | `#33FF66` |
+| `purple-synth` | 신스웨이브 퍼플, 레트로 80s | `#A57BFF` |
+| `mono-classic` | 저채도 회색 모노, 색약 친화 | `#A0A4A8` |
+
+원본 JSON: `themes/_presets/<preset>.json`. 새 프리셋을 추가하고 싶으면 파일을
+하나 더 떨어뜨리기만 하면 `install.sh --help`의 목록에도 자동 등장한다.
+
+## `--scaffold` 플래그 레퍼런스
+
+```
+bash install.sh --scaffold=<slug>               # slug: kebab-case 필수
+                [--name="Display Name"]         # 생략 시 slug에서 Title Case 추론
+                [--palette=<preset>]            # 기본 teal-cyber
+                [--image=<path>]                # jpg/jpeg/png/webp/gif/bmp/tif/tiff
+                [--greetings=<file|inline>]     # 파일 경로 또는 ";" 구분 인라인
+                [--force]                       # 기존 themes/<slug>/ 덮어쓰기
+```
+
+생성 결과 (`themes/<slug>/`):
+
+```
+theme.json    scheme.json    banner.txt
+greetings.txt slash-command.md  output-style.md
+background.placeholder.md  (+ 선택적으로 background.<ext>)
+```
+
+- 슬러그는 `^[a-z0-9][a-z0-9-]*$` 검증.
+- 동일 슬러그 폴더가 이미 존재하고 `--force`가 없으면 에러 종료.
+- 배너는 `figlet`이 PATH에 있으면 ASCII 아트, 없으면 박스형 폴백 + 프리셋의
+  `accentPrimary` 24bit ANSI 색을 씌운다.
+- 내부 리소스 디렉터리(`themes/_presets/`, `themes/_template/`)는 `--list`
+  출력에서 자동 제외된다.
+
+## 설치 후 활성화 (3단계)
 
 설치 스크립트가 파일은 배치했지만, 실제로 테마를 "켜는" 것은 사용자 쪽에서
-다음 3단계를 밟아야 한다. 왜 필요한지와 함께 정리:
+다음 3단계를 밟아야 한다:
 
 1. **Windows Terminal을 완전히 종료하고 재시작** — WT는 실행 중 `settings.json`
    변경을 일부만 반영한다. 새 컬러 스킴과 배경 이미지를 확실히 보려면 모든
    탭을 닫고 다시 열어야 한다.
 2. **Claude Code 새 세션 시작** → 프롬프트에서 `/config` 실행 → **Output
-   styles** 메뉴에서 `<slug>` 선택. Output style은 Claude가 응답하는 톤/포맷을
-   바꾸는 것으로, slash command와는 별개 개념이다. `/config`는 Claude 프롬프트
-   안에서만 유효한 명령.
-3. **슬래시 커맨드 동작 확인** — 같은 Claude 세션에서 `/<slug>` 입력. 예: `/default-dark`.
-   배너 ASCII와 인사말 한 줄이 뜨면 정상. 이건 테마가 제공하는 "welcome"
-   트리거이며 반복 호출 가능.
+   styles** 메뉴에서 `<slug>` 선택.
+3. **슬래시 커맨드 동작 확인** — 같은 Claude 세션에서 `/<slug>` 입력.
+   배너 ASCII와 인사말 한 줄이 뜨면 정상.
 
 **팁**: statusline은 재설치 없이도 `themes/<slug>/theme.json`의 `palette` /
 `statusline` 블록만 고치면 즉시 반영된다 (런타임 로드). 다른 테마 자산(배너,
@@ -65,26 +112,17 @@ bash install.sh --help     # 사용법
 
 모든 파괴적 쓰기는 `.bak.<YYYYMMDD-HHMM>` 백업 선행. 멱등 — 재실행 시 중복 누적 없음.
 
-## 내 테마 만들기
+## 고급 커스터마이징
 
-`themes/my-theme/` 디렉터리에 아래 6개 파일을 넣으면 끝:
+scaffold 결과를 기반으로 수작업 튜닝하는 경우, 또는 프리셋·템플릿을 새로
+만드는 경우의 필드 스키마·치환 변수·10분 튜토리얼·검증 체크리스트는
+[`docs/THEMING.md`](docs/THEMING.md) 참고.
 
-```
-themes/my-theme/
-├── theme.json            # 매니페스트 (slug, palette, statusline 설정 등)
-├── scheme.json           # Windows Terminal 컬러 스킴
-├── banner.txt            # ASCII 배너 (ANSI 색 삽입 가능)
-├── greetings.txt         # 줄 단위 인사 후보
-├── slash-command.md      # /<slug> 슬래시 커맨드 템플릿
-├── output-style.md       # Claude output style 본문
-└── background.placeholder.md   # 배경 이미지 사용법 안내
-```
+## 이미지 저작권 주의
 
-치환 변수(`{{BANNER_PATH}}`, `{{GREETINGS_PATH}}`, `{{THEME_SLUG}}`, `{{THEME_NAME}}`)와
-필드 스키마, 10분 튜토리얼, 검증 체크리스트는 [`docs/THEMING.md`](docs/THEMING.md) 참고.
-
-샘플 테마 2개(`themes/default-dark`, `themes/neon-sakura`)를 가장 가까운 참조로 복사해
-시작하면 빠르다.
+배경 이미지·캐릭터 리소스를 테마에 넣어 배포하려면 반드시
+[`THEME_LICENSE_NOTES.md`](THEME_LICENSE_NOTES.md)를 먼저 읽을 것. 개인용 로컬
+설정은 자유, 재배포는 주의.
 
 ## 테마 전환 / 제거
 
@@ -100,7 +138,7 @@ command / output style 파일은 그대로 유지되므로 `/config`에서 자�
 **1) 테마 파일 삭제**
 
 ```bash
-slug="default-dark"   # 지울 테마 슬러그
+slug="my-char"
 rm -f "$HOME/.claude/commands/$slug.md"
 rm -f "$HOME/.claude/output-styles/$slug.md"
 rm -rf "$HOME/.claude/cli-theme-kit/$slug"
@@ -150,6 +188,7 @@ jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json \
 
 ## 향후 과제
 
+- 대화형 scaffold 프롬프트 (TTY)
 - `curl | bash` 원격 설치 원라이너 (v2)
 - `uninstall.sh` — 깔끔한 테마 제거
 - `bash validate-theme.sh themes/<slug>` — 테마 구조 검증 CLI
