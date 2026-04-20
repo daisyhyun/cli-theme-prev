@@ -595,10 +595,13 @@ do_interactive_scaffold() {
       palette="$palette_in"
       break
     fi
-    echo "  invalid palette. falling back to teal-cyber."
-    palette="teal-cyber"
     pal_attempts=$((pal_attempts + 1))
-    break
+    if [ "$pal_attempts" -lt 2 ]; then
+      echo "  invalid palette. try again, or Enter for default."
+    else
+      echo "  invalid palette. falling back to teal-cyber."
+      palette="teal-cyber"
+    fi
   done
 
   # 5) greetings
