@@ -1,5 +1,85 @@
 # 테마 작성 가이드
 
+## Scaffold로 시작하기 (권장)
+
+밑바닥부터 6개 파일을 손으로 쓸 필요 없이, `install.sh --scaffold`로 프리셋
+기반 스켈레톤을 한 번에 뽑을 수 있다.
+
+```bash
+bash install.sh --scaffold=my-char --name="My Char" --palette=teal-cyber
+```
+
+결과:
+
+```
+themes/my-char/
+├── theme.json                # 프리셋 팔레트 + slug/name 주입됨
+├── scheme.json               # 프리셋 ANSI 16색 + name 주입됨
+├── banner.txt                # figlet ASCII 또는 ANSI 색 박스 폴백
+├── greetings.txt             # "Hello from My Char!" 또는 --greetings로 지정한 내용
+├── slash-command.md          # _template 복사 ({{PATH}} 치환은 install 시점)
+├── output-style.md           # _template 복사 ({{THEME_SLUG}}/{{THEME_NAME}} 치환은 install 시점)
+└── background.placeholder.md # slug/이름 즉시 sed 치환됨
+```
+
+옵션:
+
+| 플래그 | 설명 | 기본값 |
+|---|---|---|
+| `--scaffold=<slug>` | 테마 슬러그 (`^[a-z0-9][a-z0-9-]*$`) | 필수 |
+| `--name="..."` | 표시 이름 | slug에서 Title Case 추론 |
+| `--palette=<preset>` | `themes/_presets/*.json` 중 하나 | `teal-cyber` |
+| `--image=<path>` | 배경 이미지 원본 경로 (jpg/jpeg/png/webp/gif/bmp/tif/tiff) | (없음) |
+| `--greetings=<file\|inline>` | 파일 경로 또는 `;`-구분 인라인 | `"Hello from <NAME>!"` |
+| `--force` | 기존 `themes/<slug>/` 덮어쓰기 | off |
+
+생성 후 바로 설치:
+
+```bash
+bash install.sh --theme=my-char
+```
+
+프리셋 카탈로그는 README 참조, 또는 `ls themes/_presets/`.
+
+## Scaffolded 테마 수동 편집
+
+scaffold는 "출발점"일 뿐. 각 파일을 취향대로 수정한 뒤 `bash install.sh
+--theme=<slug>`를 다시 돌리면 Claude Code 쪽 자산이 재생성된다. statusline은
+`theme.json`을 런타임에 읽으므로 `palette`/`statusline` 블록만 고치면 재설치
+없이 즉시 반영.
+
+- `theme.json`의 `palette` 6색과 `statusline.leftLabel` → statusline 톤/라벨
+- `scheme.json`의 21색 → Windows Terminal 컬러 스킴. `name`이 `theme.json.name`과
+  다르면 WT는 `scheme.json.name`을 쓴다
+- `banner.txt` → 맨 앞/뒤에 `\033[38;2;R;G;Bm` 및 `\033[0m`를 넣어 임의 색
+  삽입 가능. `figlet -f <font>` 결과를 복사해서 넣어도 됨
+- `greetings.txt` → 줄 하나가 인사 후보 하나. slash command가 랜덤 1줄 선택
+- `output-style.md` → 프런트매터의 `name`은 슬러그, 본문은 Claude가 사용자와
+  말할 때의 톤. `{{THEME_SLUG}}`/`{{THEME_NAME}}`/`{{BANNER_PATH}}`/`{{GREETINGS_PATH}}`
+  플레이스홀더는 install 시 `claude/render-claude-assets.sh`가 치환한다
+
+## 새 프리셋 기여하기
+
+`themes/_presets/<name>.json` 파일 하나 떨어뜨리면 자동 감지된다. 기존
+`teal-cyber.json`을 복사해서 hex만 바꾸는 게 가장 빠름. 구조:
+
+```json
+{
+  "presetName": "Display Name",
+  "tone": "한 줄 설명",
+  "theme": { "palette": {...6키}, "statusline": {...}, "terminal": {...} },
+  "scheme": { "background": ..., "foreground": ..., "cursorColor": ..., "selectionBackground": ...,
+              "black": ..., "red": ..., ..., "brightWhite": ... }
+}
+```
+
+- `scheme`는 `name` 키를 넣지 말 것 — scaffold 시점에 `SCAFFOLD_NAME`으로 주입된다.
+- `theme.statusline.leftLabel`도 생략 가능 — scaffold가 `> <slug>` 기본값을 주입한다.
+
+---
+
+## 전체 스키마 레퍼런스
+
 한 테마는 `themes/<slug>/` 디렉터리에 **6개 필수 파일 + 1개 placeholder**로
 구성된다. `slug`는 소문자 + 하이픈(`-`)만 허용. 디렉터리명과 `theme.json.slug`
 필드는 반드시 일치해야 한다.
