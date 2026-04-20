@@ -42,6 +42,45 @@ list_presets() {
   done
 }
 
+# normalize_user_path — cleans a Windows/MSYS/quoted path from interactive input.
+#   - strips surrounding whitespace
+#   - strips surrounding single or double quotes (drag-and-drop often wraps
+#     paths with spaces)
+#   - converts to MSYS/unix form so `[ -f ]` works
+# Prints the normalized path to stdout.
+normalize_user_path() {
+  local p="${1:-}"
+  # trim leading/trailing whitespace
+  p="${p#"${p%%[![:space:]]*}"}"
+  p="${p%"${p##*[![:space:]]}"}"
+  # strip matched surrounding quotes (single or double)
+  if [ "${#p}" -ge 2 ]; then
+    local first="${p:0:1}" last="${p: -1}"
+    if { [ "$first" = '"' ] && [ "$last" = '"' ]; } || { [ "$first" = "'" ] && [ "$last" = "'" ]; }; then
+      p="${p:1:${#p}-2}"
+    fi
+  fi
+  [ -z "$p" ] && { printf ''; return 0; }
+  # prefer cygpath -u (git-bash ships it) — handles Windows -> MSYS reliably
+  if command -v cygpath >/dev/null 2>&1; then
+    local out
+    if out="$(cygpath -u "$p" 2>/dev/null)" && [ -n "$out" ]; then
+      printf '%s' "$out"
+      return 0
+    fi
+  fi
+  # manual fallback: C:\foo\bar or C:/foo/bar -> /c/foo/bar
+  if [[ "$p" =~ ^([A-Za-z]):[\\/](.*)$ ]]; then
+    local drive rest
+    drive="$(printf '%s' "${BASH_REMATCH[1]}" | tr '[:upper:]' '[:lower:]')"
+    rest="${BASH_REMATCH[2]//\\//}"
+    printf '/%s/%s' "$drive" "$rest"
+    return 0
+  fi
+  # already looks MSYS-style or relative — pass through, normalizing backslashes
+  printf '%s' "${p//\\//}"
+}
+
 usage() {
   local presets
   presets="$(list_presets | paste -sd, - 2>/dev/null || list_presets | tr '\n' ',' | sed 's/,$//')"
@@ -249,6 +288,7 @@ do_scaffold() {
   # 4. image
   local IMG_EXT=""
   if [ -n "$SCAFFOLD_IMAGE" ]; then
+    SCAFFOLD_IMAGE="$(normalize_user_path "$SCAFFOLD_IMAGE")"
     if [ ! -f "$SCAFFOLD_IMAGE" ]; then
       echo "ERROR: --image file not found: $SCAFFOLD_IMAGE" >&2
       exit 2
