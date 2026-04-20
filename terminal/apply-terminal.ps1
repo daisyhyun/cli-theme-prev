@@ -20,6 +20,20 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# ---- Force UTF-8 I/O so Git Bash (UTF-8 stdout) doesn't mojibake our logs ----
+# On Korean Windows (locale CP949), PowerShell 5.x emits console output in CP949
+# by default. When piped through Git Bash (which expects UTF-8), any non-ASCII
+# text — including Write-Warning's localized "경고:" prefix — is rendered as
+# replacement characters. Force UTF-8 no-BOM end-to-end.
+try {
+  [Console]::OutputEncoding      = New-Object System.Text.UTF8Encoding($false)
+  [Console]::InputEncoding       = New-Object System.Text.UTF8Encoding($false)
+  $OutputEncoding                = New-Object System.Text.UTF8Encoding($false)
+  $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+} catch {
+  # Non-fatal: very old PowerShell or restricted hosts may refuse. Continue.
+}
+
 # ---- UTF-8 fixed I/O helpers ------------------------------------------
 # Windows PowerShell 5.x Get-Content reads with system ANSI codepage by default,
 # which mojibake-s UTF-8 (no BOM) files on Korean Windows. Use .NET directly.
@@ -148,7 +162,9 @@ if ($hasBgImage) {
   Remove-JsonProp $defaults 'backgroundImageOpacity'
   Remove-JsonProp $defaults 'backgroundImageStretchMode'
   Remove-JsonProp $defaults 'backgroundImageAlignment'
-  Write-Warning "no background image at $ThemeDir/background.<ext>. color scheme applied only."
+  # Use Write-Host + explicit ASCII "WARN:" prefix instead of Write-Warning to
+  # avoid the localized "경고:" prefix that renders as mojibake in Git Bash.
+  Write-Host "WARN: no background image at $ThemeDir/background.<ext>. color scheme applied only." -ForegroundColor Yellow
 }
 
 # ---- write (UTF-8 no BOM) ---------------------------------------------
