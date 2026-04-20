@@ -79,10 +79,54 @@ themes/my-theme/
 command / output style 파일은 그대로 유지되므로 `/config`에서 자유롭게 전환
 가능.
 
-제거: 수동이다. `~/.claude/commands/<slug>.md`, `~/.claude/output-styles/<slug>.md`,
-`~/.claude/cli-theme-kit/<slug>/` 삭제 + `~/.claude/settings.json`의
-`statusLine` 키 제거 + Windows Terminal settings.json의 해당 스킴 엔트리
-제거. 향후 `uninstall.sh` 추가 예정.
+### Uninstall (수동)
+
+`uninstall.sh`는 v1 범위 밖. 아래 단계를 수동으로 수행한다.
+
+**1) 테마 파일 삭제**
+
+```bash
+slug="default-dark"   # 지울 테마 슬러그
+rm -f "$HOME/.claude/commands/$slug.md"
+rm -f "$HOME/.claude/output-styles/$slug.md"
+rm -rf "$HOME/.claude/cli-theme-kit/$slug"
+```
+
+**2) `~/.claude/settings.json`의 `statusLine` 복원**
+
+설치 시점에 매번 `~/.claude/settings.json.bak.<YYYYMMDD-HHMM>` 백업이 생성된다.
+설치 전 상태로 되돌리려면 원하는 시점 백업으로 덮어쓴다.
+
+```bash
+# 가장 최근 백업 확인
+ls -1t ~/.claude/settings.json.bak.* | head -5
+
+# 원하는 백업으로 복원 (예: 가장 최근)
+latest="$(ls -1t ~/.claude/settings.json.bak.* | head -1)"
+cp "$latest" ~/.claude/settings.json
+```
+
+또는 단순히 `statusLine` 키만 제거:
+
+```bash
+jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json \
+  && mv /tmp/s.json ~/.claude/settings.json
+```
+
+**3) Windows Terminal 스킴 제거 / settings.json 복원**
+
+같은 패턴으로 WT settings.json 백업이 있다:
+
+```
+%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json.bak.<YYYYMMDD-HHMM>
+```
+
+이전 상태로 돌리려면 해당 `.bak.*` 중 하나를 `settings.json`으로 복사. 스킴
+엔트리만 지우고 싶다면 위 JSON에서 `schemes[]` 중 해당 이름 엔트리를 수동
+삭제하면 된다. Windows Terminal 재시작으로 반영.
+
+**참고**: `~/.claude/cli-theme-kit/` 디렉터리 전체를 지워도 설치된 다른 테마를
+같이 잃을 뿐, Claude Code 자체는 영향 없음.
 
 ## 라이선스
 

@@ -218,6 +218,21 @@ installer는 위 조건을 자동 검사하고 실패 시 중단한다.
 UTF-8(BOM 없음)인지 확인. 이전 수동 편집으로 한국어 프로필명이 깨진 경우 `.bak.*`
 백업 중 정상본으로 복원 후 재실행.
 
+**`~/.claude/settings.json`이 이상해졌거나 이전 statusLine으로 복원하고 싶음**
+→ 설치 때마다 `~/.claude/settings.json.bak.<YYYYMMDD-HHMM>` 백업이 남는다.
+
+```bash
+# 가장 최근 5개 백업 확인
+ls -1t ~/.claude/settings.json.bak.* | head -5
+# 원하는 시점으로 복원
+cp ~/.claude/settings.json.bak.20260420-2145 ~/.claude/settings.json
+# 또는 statusLine 키만 제거
+jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json && mv /tmp/s.json ~/.claude/settings.json
+```
+
+Windows Terminal settings.json도 동일하게 `settings.json.bak.*`로 복원 가능.
+자세한 제거 절차는 [`README.md`의 "Uninstall" 섹션](../README.md#uninstall-수동) 참조.
+
 **배경 이미지가 안 보임**
 → 파일명이 `background.<ext>`인지 확인. 대소문자 주의. 설치 후 Windows Terminal 재시작.
 
