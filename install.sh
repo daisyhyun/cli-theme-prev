@@ -254,6 +254,104 @@ write_greetings() {
   fi
 }
 
+render_theme_json() {
+  # render_theme_json <preset_path> <dest_file> <slug> <name>
+  local preset="$1" dest="$2" slug="$3" name="$4"
+  local preset_name
+  preset_name="$(jq -r '.presetName // "custom"' "$preset")"
+  jq --arg slug "$slug" \
+     --arg name "$name" \
+     --arg label "> $slug" \
+     --arg desc "Scaffolded by cli-theme-kit, palette: $preset_name" \
+     '.theme * {
+        slug: $slug,
+        name: $name,
+        description: $desc,
+        version: "0.1.0",
+        author: "BYOC",
+        statusline: (.theme.statusline + {leftLabel: $label})
+      }' \
+     "$preset" > "$dest"
+}
+
+render_scheme_json() {
+  # render_scheme_json <preset_path> <dest_file> <name>
+  local preset="$1" dest="$2" name="$3"
+  jq --arg name "$name" '.scheme * {name: $name}' "$preset" > "$dest"
+}
+
+# ensure_theme_files <theme_dir> <slug>
+#   For an existing themes/<slug>/ directory, fills in any missing required
+#   files using sensible defaults (teal-cyber palette, stock greetings,
+#   template slash-command/output-style, generated banner).
+#   NEVER overwrites existing files. Logs each auto-generated file to stdout.
+ensure_theme_files() {
+  local theme_dir="$1" slug="$2"
+  local default_preset="$HERE/themes/_presets/teal-cyber.json"
+  local derived_name=""
+  # Try to recover name from an existing theme.json; otherwise derive from slug.
+  if [ -f "$theme_dir/theme.json" ] && command -v jq >/dev/null 2>&1; then
+    derived_name="$(jq -r '.name // empty' "$theme_dir/theme.json" 2>/dev/null || true)"
+  fi
+  [ -z "$derived_name" ] && derived_name="$(slug_to_title "$slug")"
+
+  if [ ! -f "$theme_dir/theme.json" ]; then
+    if ! command -v jq >/dev/null 2>&1; then
+      echo "ERROR: jq required to auto-generate theme.json." >&2
+      exit 2
+    fi
+    render_theme_json "$default_preset" "$theme_dir/theme.json" "$slug" "$derived_name"
+    echo "auto-generated: themes/$slug/theme.json"
+  fi
+
+  if [ ! -f "$theme_dir/scheme.json" ]; then
+    if ! command -v jq >/dev/null 2>&1; then
+      echo "ERROR: jq required to auto-generate scheme.json." >&2
+      exit 2
+    fi
+    render_scheme_json "$default_preset" "$theme_dir/scheme.json" "$derived_name"
+    echo "auto-generated: themes/$slug/scheme.json"
+  fi
+
+  if [ ! -f "$theme_dir/banner.txt" ]; then
+    local accent="#39C5BB"
+    if [ -f "$theme_dir/theme.json" ] && command -v jq >/dev/null 2>&1; then
+      local maybe
+      maybe="$(jq -r '.palette.accentPrimary // empty' "$theme_dir/theme.json" 2>/dev/null || true)"
+      [ -n "$maybe" ] && accent="$maybe"
+    fi
+    generate_banner "$derived_name" "$theme_dir/banner.txt" "$accent"
+    echo "auto-generated: themes/$slug/banner.txt"
+  fi
+
+  if [ ! -f "$theme_dir/greetings.txt" ]; then
+    if [ -f "$HERE/claude/stock-greetings.txt" ]; then
+      cp -f "$HERE/claude/stock-greetings.txt" "$theme_dir/greetings.txt"
+    else
+      printf 'Hello from %s!\n' "$derived_name" > "$theme_dir/greetings.txt"
+    fi
+    echo "auto-generated: themes/$slug/greetings.txt"
+  fi
+
+  if [ ! -f "$theme_dir/slash-command.md" ]; then
+    cp -f "$HERE/themes/_template/slash-command.md" "$theme_dir/slash-command.md"
+    echo "auto-generated: themes/$slug/slash-command.md"
+  fi
+
+  if [ ! -f "$theme_dir/output-style.md" ]; then
+    cp -f "$HERE/themes/_template/output-style.md" "$theme_dir/output-style.md"
+    echo "auto-generated: themes/$slug/output-style.md"
+  fi
+
+  if [ ! -f "$theme_dir/background.placeholder.md" ]; then
+    sed -e "s/{{THEME_SLUG}}/$slug/g" \
+        -e "s/{{THEME_NAME}}/$derived_name/g" \
+        "$HERE/themes/_template/background.placeholder.md" \
+        > "$theme_dir/background.placeholder.md"
+    echo "auto-generated: themes/$slug/background.placeholder.md"
+  fi
+}
+
 do_scaffold() {
   # 1. slug validation
   if ! [[ "$SCAFFOLD_SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
@@ -328,23 +426,9 @@ do_scaffold() {
   local PRESET_NAME
   PRESET_NAME="$(jq -r '.presetName // "custom"' "$PRESET")"
 
-  # theme.json
-  jq --arg slug "$SCAFFOLD_SLUG" \
-     --arg name "$SCAFFOLD_NAME" \
-     --arg label "> $SCAFFOLD_SLUG" \
-     --arg desc "Scaffolded by cli-theme-kit, palette: $PRESET_NAME" \
-     '.theme * {
-        slug: $slug,
-        name: $name,
-        description: $desc,
-        version: "0.1.0",
-        author: "BYOC",
-        statusline: (.theme.statusline + {leftLabel: $label})
-      }' \
-     "$PRESET" > "$DEST/theme.json"
-
-  # scheme.json
-  jq --arg name "$SCAFFOLD_NAME" '.scheme * {name: $name}' "$PRESET" > "$DEST/scheme.json"
+  # theme.json / scheme.json via shared renderers
+  render_theme_json "$PRESET" "$DEST/theme.json" "$SCAFFOLD_SLUG" "$SCAFFOLD_NAME"
+  render_scheme_json "$PRESET" "$DEST/scheme.json" "$SCAFFOLD_NAME"
 
   # banner.txt
   local ACCENT
