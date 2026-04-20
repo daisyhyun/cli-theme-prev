@@ -76,9 +76,12 @@ list_themes() {
   local d
   for d in themes/*/; do
     [ -d "$d" ] || continue
+    local base
+    base="$(basename "$d")"
+    case "$base" in _*) continue;; esac
     [ -f "$d/theme.json" ] || continue
     local slug name
-    slug="$(basename "$d")"
+    slug="$base"
     if command -v jq >/dev/null 2>&1; then
       name="$(jq -r '.name // .slug' "$d/theme.json" 2>/dev/null || echo "$slug")"
     else
