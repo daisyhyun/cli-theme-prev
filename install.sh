@@ -536,6 +536,9 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 2
 fi
 
+# permissive mode: auto-fill any missing required files from defaults.
+ensure_theme_files "$THEME_DIR" "$THEME_SLUG"
+
 required_files=(theme.json scheme.json banner.txt greetings.txt slash-command.md output-style.md)
 missing=0
 for f in "${required_files[@]}"; do
