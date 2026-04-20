@@ -6,7 +6,7 @@ Windows Terminal + Claude Code를 한 테마로 동시에 꾸미기 위한 설�
 
 ## 3단계로 시작
 
-1. 이 저장소를 받는다 (`git clone ...` 또는 ZIP 다운로드 후 압축 해제).
+1. 이 저장소를 로컬에 준비한다 — GitHub에서 **"Code → Download ZIP"** 후 압축 해제, 또는 `git clone <YOUR-FORK-URL>` (아래 "공개 배포 체크리스트" 참고).
 2. 워크스페이스 루트의 **`apply.bat`을 더블클릭** (또는 Git Bash에서 `bash install.sh`).
 3. 메뉴에서 `n) Create new theme` 선택 → 이미지 경로 붙여넣기 → 끝.
 
@@ -208,6 +208,19 @@ jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json \
 - 코드 및 구조: MIT (`LICENSE` 참조)
 - 테마 에셋(배너, 팔레트, 텍스트): 각 테마 저자 책임. 자세한 내용은
   [`THEME_LICENSE_NOTES.md`](THEME_LICENSE_NOTES.md) 참조.
+
+## 공개 배포 체크리스트 (fork/자작 배포 시)
+
+이 키트를 본인 저장소로 배포할 때 한 번만 손대면 되는 자리들:
+
+1. 이 저장소를 GitHub에 **fork** 하거나 새 repo로 push.
+   - 예: `git remote add origin https://github.com/<your-handle>/cli-theme-kit.git && git push -u origin main`
+2. `README.md` 상단 "3단계로 시작"의 `<YOUR-FORK-URL>` 문자열을 실제 clone URL로 치환.
+   - 예: `git clone https://github.com/<your-handle>/cli-theme-kit.git`
+3. [`LICENSE`](LICENSE)와 [`THEME_LICENSE_NOTES.md`](THEME_LICENSE_NOTES.md)를 본인 맥락에 맞게 확인.
+4. (선택) 프로젝트 이름/스크린샷을 본인 스타일로 수정.
+
+fork 없이 "GitHub Releases" 또는 "Code → Download ZIP"만으로도 모든 기능(메뉴 scaffold, permissive, apply.bat)이 동작한다.
 
 ## 향후 과제
 
