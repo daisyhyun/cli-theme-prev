@@ -89,8 +89,19 @@ SUFFIX="$(parse_theme '.statusline.rightSuffix' '')"
 
 # ---- hex -> 24bit ANSI -------------------------------------------------
 # Convert "#RRGGBB" to "\033[38;2;R;G;Bm".
+#
+# Validation: if input is not a strict `#RRGGBB` (6 hex digits, optional #)
+# we swap in a neutral fallback and emit a single warning to stderr per call.
+# This prevents bash arithmetic errors (`16#zz: value too great for base`)
+# from polluting Claude Code's statusline subprocess stderr when a theme author
+# mistypes a palette value.
+HEX_FALLBACK="#CCCCCC"
 hex_fg() {
   local hex="$1"
+  if ! [[ "$hex" =~ ^#?[0-9A-Fa-f]{6}$ ]]; then
+    printf 'statusline: invalid hex %q, using fallback %s\n' "$hex" "$HEX_FALLBACK" >&2
+    hex="$HEX_FALLBACK"
+  fi
   hex="${hex#\#}"
   local r g b
   r=$((16#${hex:0:2}))
