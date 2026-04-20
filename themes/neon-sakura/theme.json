@@ -1,0 +1,27 @@
+{
+  "slug": "neon-sakura",
+  "name": "Neon Sakura",
+  "description": "벚꽃 핑크 + 네온 퍼플. 봄밤 감성의 따뜻한 다크 테마.",
+  "version": "1.0.0",
+  "author": "cli-theme-kit",
+  "palette": {
+    "background": "#1A1020",
+    "foreground": "#F5E0EC",
+    "accentPrimary": "#FF7EB6",
+    "accentSecondary": "#C77DFF",
+    "accentTertiary": "#FFD6E7",
+    "accentDim": "#9D8BC7"
+  },
+  "statusline": {
+    "leftLabel": "✿ sakura",
+    "separator": "  ",
+    "rightSuffix": " ✿"
+  },
+  "terminal": {
+    "font": { "face": "Cascadia Code", "size": 11 },
+    "useAcrylic": true,
+    "backgroundImageOpacity": 0.4,
+    "backgroundImageStretchMode": "uniformToFill",
+    "backgroundImageAlignment": "center"
+  }
+}

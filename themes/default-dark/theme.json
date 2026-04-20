@@ -1,0 +1,27 @@
+{
+  "slug": "default-dark",
+  "name": "Default Dark",
+  "description": "차분한 slate/teal 톤의 기본 다크 테마. 레퍼런스용 미니멀 구성.",
+  "version": "1.0.0",
+  "author": "cli-theme-kit",
+  "palette": {
+    "background": "#12171F",
+    "foreground": "#D8DEE9",
+    "accentPrimary": "#6EC1D6",
+    "accentSecondary": "#9BB3C9",
+    "accentTertiary": "#E5C07B",
+    "accentDim": "#7FB69B"
+  },
+  "statusline": {
+    "leftLabel": "> default",
+    "separator": "  ",
+    "rightSuffix": ""
+  },
+  "terminal": {
+    "font": { "face": "Cascadia Code", "size": 11 },
+    "useAcrylic": false,
+    "backgroundImageOpacity": 0.3,
+    "backgroundImageStretchMode": "uniformToFill",
+    "backgroundImageAlignment": "center"
+  }
+}

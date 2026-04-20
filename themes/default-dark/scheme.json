@@ -1,0 +1,23 @@
+{
+  "name": "Default Dark",
+  "background": "#12171F",
+  "foreground": "#D8DEE9",
+  "cursorColor": "#6EC1D6",
+  "selectionBackground": "#3B4A5C",
+  "black": "#12171F",
+  "red": "#E06C75",
+  "green": "#98C379",
+  "yellow": "#E5C07B",
+  "blue": "#6EC1D6",
+  "purple": "#C678DD",
+  "cyan": "#7FB69B",
+  "white": "#D8DEE9",
+  "brightBlack": "#4C5668",
+  "brightRed": "#EF8891",
+  "brightGreen": "#B4D49A",
+  "brightYellow": "#F0D398",
+  "brightBlue": "#8FD1E3",
+  "brightPurple": "#D89AE8",
+  "brightCyan": "#9BC9B6",
+  "brightWhite": "#ECEFF4"
+}

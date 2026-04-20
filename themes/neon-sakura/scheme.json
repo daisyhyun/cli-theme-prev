@@ -1,0 +1,23 @@
+{
+  "name": "Neon Sakura",
+  "background": "#1A1020",
+  "foreground": "#F5E0EC",
+  "cursorColor": "#FF7EB6",
+  "selectionBackground": "#4A2A5A",
+  "black": "#1A1020",
+  "red": "#FF5A8A",
+  "green": "#B6E39A",
+  "yellow": "#FFE08A",
+  "blue": "#8AB6FF",
+  "purple": "#C77DFF",
+  "cyan": "#7AE0D4",
+  "white": "#F5E0EC",
+  "brightBlack": "#5A4368",
+  "brightRed": "#FF7EB6",
+  "brightGreen": "#CBF0B4",
+  "brightYellow": "#FFEDAE",
+  "brightBlue": "#A8C7FF",
+  "brightPurple": "#E0A6FF",
+  "brightCyan": "#9BECE1",
+  "brightWhite": "#FFF4FA"
+}
