@@ -1,0 +1,5 @@
+themes/*/background.*
+!themes/*/background.placeholder.md
+*.bak.*
+.DS_Store
+Thumbs.db
