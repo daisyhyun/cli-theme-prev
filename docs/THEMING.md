@@ -204,3 +204,23 @@ placeholder는 그 관례를 설명하는 마크다운 한 장.
 - `slash-command.md`, `output-style.md`가 프론트매터(`---` 블록) 포함
 
 installer는 위 조건을 자동 검사하고 실패 시 중단한다.
+
+## 문제 해결
+
+**`/<slug>` 커맨드가 목록에 안 보임**
+→ Claude Code 세션 새로 열기. `~/.claude/commands/<slug>.md` 존재 여부 확인.
+
+**statusline이 색 없이 평문으로 나옴**
+→ `jq` 미설치. `choco install jq` / `scoop install jq` 후 재설치.
+
+**Windows Terminal 스킴이 적용되지 않음**
+→ `%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json`이
+UTF-8(BOM 없음)인지 확인. 이전 수동 편집으로 한국어 프로필명이 깨진 경우 `.bak.*`
+백업 중 정상본으로 복원 후 재실행.
+
+**배경 이미지가 안 보임**
+→ 파일명이 `background.<ext>`인지 확인. 대소문자 주의. 설치 후 Windows Terminal 재시작.
+
+**팔레트만 바꾸고 싶은데 재설치하기 싫음**
+→ `themes/<slug>/theme.json`의 `palette` 수정만으로 Claude statusline은 즉시 반영 (런타임 로드).
+Windows Terminal 컬러 스킴은 재설치 필요 (`bash install.sh --theme=<slug>`).

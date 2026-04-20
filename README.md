@@ -67,7 +67,10 @@ themes/my-theme/
 ```
 
 치환 변수(`{{BANNER_PATH}}`, `{{GREETINGS_PATH}}`, `{{THEME_SLUG}}`, `{{THEME_NAME}}`)와
-필드 스키마는 [`docs/THEMING.md`](docs/THEMING.md) 참고.
+필드 스키마, 10분 튜토리얼, 검증 체크리스트는 [`docs/THEMING.md`](docs/THEMING.md) 참고.
+
+샘플 테마 2개(`themes/default-dark`, `themes/neon-sakura`)를 가장 가까운 참조로 복사해
+시작하면 빠르다.
 
 ## 테마 전환 / 제거
 
