@@ -1,0 +1,47 @@
+{
+  "presetName": "Purple Synth",
+  "tone": "신스웨이브 퍼플. 남보라 배경 위 라벤더 강조, 레트로 80s.",
+  "theme": {
+    "palette": {
+      "background": "#1A1030",
+      "foreground": "#E9DDFF",
+      "accentPrimary": "#A57BFF",
+      "accentSecondary": "#C9A3FF",
+      "accentTertiary": "#FFB86C",
+      "accentDim": "#8B6DC9"
+    },
+    "statusline": {
+      "separator": "  ",
+      "rightSuffix": ""
+    },
+    "terminal": {
+      "font": { "face": "Cascadia Code", "size": 11 },
+      "useAcrylic": false,
+      "backgroundImageOpacity": 0.35,
+      "backgroundImageStretchMode": "uniformToFill",
+      "backgroundImageAlignment": "center"
+    }
+  },
+  "scheme": {
+    "background": "#1A1030",
+    "foreground": "#E9DDFF",
+    "cursorColor": "#A57BFF",
+    "selectionBackground": "#3A2868",
+    "black": "#1A1030",
+    "red": "#FF7A8A",
+    "green": "#9CE8B4",
+    "yellow": "#FFB86C",
+    "blue": "#8FB8FF",
+    "purple": "#A57BFF",
+    "cyan": "#8FE0E8",
+    "white": "#E9DDFF",
+    "brightBlack": "#4E3E7A",
+    "brightRed": "#FFA0AA",
+    "brightGreen": "#BCF0CA",
+    "brightYellow": "#FFCF94",
+    "brightBlue": "#B6CFFF",
+    "brightPurple": "#C9A3FF",
+    "brightCyan": "#B4EEF4",
+    "brightWhite": "#F4EEFF"
+  }
+}

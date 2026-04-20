@@ -1,0 +1,47 @@
+{
+  "presetName": "Green Matrix",
+  "tone": "매트릭스 그린. 암녹 배경 위의 형광 초록, 터미널 클래식 무드.",
+  "theme": {
+    "palette": {
+      "background": "#081008",
+      "foreground": "#C4F2C4",
+      "accentPrimary": "#33FF66",
+      "accentSecondary": "#7AE89B",
+      "accentTertiary": "#E0FF70",
+      "accentDim": "#66B380"
+    },
+    "statusline": {
+      "separator": "  ",
+      "rightSuffix": ""
+    },
+    "terminal": {
+      "font": { "face": "Cascadia Code", "size": 11 },
+      "useAcrylic": false,
+      "backgroundImageOpacity": 0.35,
+      "backgroundImageStretchMode": "uniformToFill",
+      "backgroundImageAlignment": "center"
+    }
+  },
+  "scheme": {
+    "background": "#081008",
+    "foreground": "#C4F2C4",
+    "cursorColor": "#33FF66",
+    "selectionBackground": "#1C3820",
+    "black": "#081008",
+    "red": "#FF6B6B",
+    "green": "#33FF66",
+    "yellow": "#E0FF70",
+    "blue": "#7AC4FF",
+    "purple": "#C59BFF",
+    "cyan": "#7AE89B",
+    "white": "#C4F2C4",
+    "brightBlack": "#3E603E",
+    "brightRed": "#FF8F8F",
+    "brightGreen": "#7AFF9C",
+    "brightYellow": "#EEFFA0",
+    "brightBlue": "#A3D6FF",
+    "brightPurple": "#D9BAFF",
+    "brightCyan": "#A8F0C0",
+    "brightWhite": "#E8FFE8"
+  }
+}

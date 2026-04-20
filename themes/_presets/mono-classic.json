@@ -1,0 +1,47 @@
+{
+  "presetName": "Mono Classic",
+  "tone": "저채도 회색 모노. 색약 친화, 집중 작업용 미니멀 톤.",
+  "theme": {
+    "palette": {
+      "background": "#101418",
+      "foreground": "#D0D4D8",
+      "accentPrimary": "#A0A4A8",
+      "accentSecondary": "#C0C4C8",
+      "accentTertiary": "#E5C07B",
+      "accentDim": "#808488"
+    },
+    "statusline": {
+      "separator": "  ",
+      "rightSuffix": ""
+    },
+    "terminal": {
+      "font": { "face": "Cascadia Code", "size": 11 },
+      "useAcrylic": false,
+      "backgroundImageOpacity": 0.35,
+      "backgroundImageStretchMode": "uniformToFill",
+      "backgroundImageAlignment": "center"
+    }
+  },
+  "scheme": {
+    "background": "#101418",
+    "foreground": "#D0D4D8",
+    "cursorColor": "#C0C4C8",
+    "selectionBackground": "#2C3238",
+    "black": "#101418",
+    "red": "#B78087",
+    "green": "#9CB094",
+    "yellow": "#E5C07B",
+    "blue": "#88A4B4",
+    "purple": "#A898B8",
+    "cyan": "#9BB3B0",
+    "white": "#D0D4D8",
+    "brightBlack": "#50565C",
+    "brightRed": "#CFA0A4",
+    "brightGreen": "#BCCCB4",
+    "brightYellow": "#F0D398",
+    "brightBlue": "#A8BFCA",
+    "brightPurple": "#C0B4CC",
+    "brightCyan": "#B8C9C4",
+    "brightWhite": "#ECEEF0"
+  }
+}
