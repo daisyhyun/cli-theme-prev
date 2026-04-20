@@ -290,6 +290,7 @@ ensure_theme_files() {
   local theme_dir="$1" slug="$2"
   local default_preset="$HERE/themes/_presets/teal-cyber.json"
   local derived_name=""
+  local generated=0
   # Try to recover name from an existing theme.json; otherwise derive from slug.
   if [ -f "$theme_dir/theme.json" ] && command -v jq >/dev/null 2>&1; then
     derived_name="$(jq -r '.name // empty' "$theme_dir/theme.json" 2>/dev/null || true)"
@@ -303,6 +304,7 @@ ensure_theme_files() {
     fi
     render_theme_json "$default_preset" "$theme_dir/theme.json" "$slug" "$derived_name"
     echo "auto-generated: themes/$slug/theme.json"
+    generated=1
   fi
 
   if [ ! -f "$theme_dir/scheme.json" ]; then
@@ -312,6 +314,7 @@ ensure_theme_files() {
     fi
     render_scheme_json "$default_preset" "$theme_dir/scheme.json" "$derived_name"
     echo "auto-generated: themes/$slug/scheme.json"
+    generated=1
   fi
 
   if [ ! -f "$theme_dir/banner.txt" ]; then
@@ -323,6 +326,7 @@ ensure_theme_files() {
     fi
     generate_banner "$derived_name" "$theme_dir/banner.txt" "$accent"
     echo "auto-generated: themes/$slug/banner.txt"
+    generated=1
   fi
 
   if [ ! -f "$theme_dir/greetings.txt" ]; then
@@ -332,15 +336,18 @@ ensure_theme_files() {
       printf 'Hello from %s!\n' "$derived_name" > "$theme_dir/greetings.txt"
     fi
     echo "auto-generated: themes/$slug/greetings.txt"
+    generated=1
   fi
 
   if [ ! -f "$theme_dir/slash-command.md" ]; then
     cp -f "$HERE/themes/_template/slash-command.md" "$theme_dir/slash-command.md"
     echo "auto-generated: themes/$slug/slash-command.md"
+    generated=1
   fi
 
   if [ ! -f "$theme_dir/output-style.md" ]; then
     cp -f "$HERE/themes/_template/output-style.md" "$theme_dir/output-style.md"
+    generated=1
     echo "auto-generated: themes/$slug/output-style.md"
   fi
 
@@ -350,6 +357,12 @@ ensure_theme_files() {
         "$HERE/themes/_template/background.placeholder.md" \
         > "$theme_dir/background.placeholder.md"
     echo "auto-generated: themes/$slug/background.placeholder.md"
+    generated=1
+  fi
+
+  # Hint for permissive drop: tell the user where to tweak auto-generated values.
+  if [ "$generated" -eq 1 ]; then
+    echo "Tip: 자동 생성된 값을 바꾸려면 themes/$slug/ 아래 파일을 편집하세요. (edit files under themes/$slug/ to customize defaults)"
   fi
 }
 
@@ -509,8 +522,9 @@ next_default_slug() {
 # After success, exports THEME_SLUG so the caller continues into install.
 do_interactive_scaffold() {
   local INTERACTIVE_DIR=""
+  local INTERACTIVE_TMP=""
   # shellcheck disable=SC2064
-  trap 'if [ -n "$INTERACTIVE_DIR" ] && [ -d "$INTERACTIVE_DIR" ]; then rm -rf "$INTERACTIVE_DIR"; fi; echo; echo "aborted."; exit 130' INT
+  trap 'if [ -n "$INTERACTIVE_TMP" ] && [ -f "$INTERACTIVE_TMP" ]; then rm -f "$INTERACTIVE_TMP"; fi; if [ -n "$INTERACTIVE_DIR" ] && [ -d "$INTERACTIVE_DIR" ]; then rm -rf "$INTERACTIVE_DIR"; fi; echo; echo "aborted."; exit 130' INT
 
   echo
   echo "== Create new theme =="
@@ -612,7 +626,7 @@ do_interactive_scaffold() {
   echo "Greetings (one per line, empty line to finish; press Enter to use stock defaults):"
   local tmp_greet
   tmp_greet="$(mktemp -t cli-theme-greet.XXXXXX)"
-  INTERACTIVE_DIR="$tmp_greet"  # ensure trap cleans tmp file too (handled by clean below)
+  INTERACTIVE_TMP="$tmp_greet"  # tracked for trap cleanup
   local line
   local first=1
   while IFS= read -r line; do
@@ -644,6 +658,7 @@ do_interactive_scaffold() {
   do_scaffold
   # success -> disarm cleanup
   rm -f "$tmp_greet" 2>/dev/null || true
+  INTERACTIVE_TMP=""
   INTERACTIVE_DIR=""
   trap - INT
 
