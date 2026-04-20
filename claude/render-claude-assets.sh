@@ -17,6 +17,10 @@
 
 set -euo pipefail
 
+HERE="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$HERE/lib/path-utils.sh"
+
 : "${THEME_DIR:?THEME_DIR env required}"
 : "${THEME_SLUG:?THEME_SLUG env required}"
 : "${THEME_NAME:?THEME_NAME env required}"
@@ -37,13 +41,19 @@ for f in "$SRC_CMD" "$SRC_STYLE"; do
   fi
 done
 
-BANNER_PATH="$INSTALL_DIR/banner.txt"
-GREETINGS_PATH="$INSTALL_DIR/greetings.txt"
+BANNER_PATH_FS="$INSTALL_DIR/banner.txt"
+GREETINGS_PATH_FS="$INSTALL_DIR/greetings.txt"
 
 # Ensure banner/greetings copies exist so slash command references resolve even
 # if apply-claude-settings.sh hasn't run yet in this session.
-cp -f "$THEME_DIR/banner.txt"    "$BANNER_PATH"
-cp -f "$THEME_DIR/greetings.txt" "$GREETINGS_PATH"
+cp -f "$THEME_DIR/banner.txt"    "$BANNER_PATH_FS"
+cp -f "$THEME_DIR/greetings.txt" "$GREETINGS_PATH_FS"
+
+# Normalize to Windows drive-letter form (C:/Users/...) for embedding in the
+# rendered slash-command markdown. Claude Code on Windows resolves @-references
+# against native Windows paths; MSYS-style (/c/Users/...) paths do not resolve.
+BANNER_PATH="$(to_windows_path "$BANNER_PATH_FS")"
+GREETINGS_PATH="$(to_windows_path "$GREETINGS_PATH_FS")"
 
 render() {
   # $1 = source file, $2 = destination file

@@ -16,12 +16,15 @@
 
 set -euo pipefail
 
+HERE="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$HERE/lib/path-utils.sh"
+
 : "${THEME_DIR:?THEME_DIR env required}"
 : "${THEME_SLUG:?THEME_SLUG env required}"
 
 SETTINGS="$HOME/.claude/settings.json"
 INSTALL_DIR="$HOME/.claude/cli-theme-kit/$THEME_SLUG"
-HERE="$(cd "$(dirname "$0")" && pwd)"
 TEMPLATE_STATUSLINE="$HERE/statusline.sh"
 
 if ! command -v jq >/dev/null 2>&1; then
@@ -44,16 +47,18 @@ cp -f "$THEME_DIR/greetings.txt"  "$INSTALL_DIR/greetings.txt"
 
 # ---- 2. render statusline.sh with THEME_DIR baked in ------------------
 # Use install dir (not source theme dir) so workspace mobility is preserved.
-# INSTALL_DIR is an absolute unix-style path; bash `basename`/`dirname` handle fine.
-STATUSLINE_OUT="$INSTALL_DIR/statusline.sh"
-# Use awk for deterministic single-line replacement; sed's escaping of slashes is
-# painful for Windows-style paths, but INSTALL_DIR is unix-style here via $HOME.
-awk -v dir="$INSTALL_DIR" '
+# STATUSLINE_OUT_FS is the unix-style path we write to; STATUSLINE_OUT (and
+# INSTALL_DIR_WIN baked into the script) use Windows drive-letter form so that
+# both ~/.claude/settings.json and any path grep shows consistent C:/... format.
+STATUSLINE_OUT_FS="$INSTALL_DIR/statusline.sh"
+STATUSLINE_OUT="$(to_windows_path "$STATUSLINE_OUT_FS")"
+INSTALL_DIR_WIN="$(to_windows_path "$INSTALL_DIR")"
+awk -v dir="$INSTALL_DIR_WIN" '
   { gsub(/__THEME_DIR_PLACEHOLDER__/, dir); print }
-' "$TEMPLATE_STATUSLINE" > "$STATUSLINE_OUT"
-chmod +x "$STATUSLINE_OUT"
+' "$TEMPLATE_STATUSLINE" > "$STATUSLINE_OUT_FS"
+chmod +x "$STATUSLINE_OUT_FS"
 
-echo "installed: $STATUSLINE_OUT"
+echo "installed: $STATUSLINE_OUT_FS"
 
 # ---- 3. merge settings.json -------------------------------------------
 mkdir -p "$(dirname "$SETTINGS")"
