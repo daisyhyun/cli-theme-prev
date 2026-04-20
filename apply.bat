@@ -10,7 +10,9 @@ if not defined BASH (
   if %ERRORLEVEL%==0 set "BASH=bash.exe"
 )
 if not defined BASH (
-  echo Git for Windows is required. Install from: https://git-scm.com/
+  echo Git for Windows is required / Git for Windows가 필요합니다.
+  echo Install from / 아래 주소에서 설치하세요:
+  echo   https://git-scm.com/
   pause
   exit /b 1
 )
