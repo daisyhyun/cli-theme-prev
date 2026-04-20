@@ -89,8 +89,9 @@ cli-theme-kit installer
 
 Usage:
   bash install.sh --theme=<slug>     install the given theme
+                                     (missing theme files auto-generated from defaults)
   bash install.sh -t <slug>          same as above
-  bash install.sh                    interactive theme picker
+  bash install.sh                    interactive theme picker (includes 'Create new theme' option)
   bash install.sh --list             list available themes
   bash install.sh --help             show this help
 
@@ -494,6 +495,155 @@ do_scaffold() {
   echo "See docs/THEMING.md for full field reference."
 }
 
+next_default_slug() {
+  local i=1
+  while [ -d "$HERE/themes/my-theme-$i" ]; do
+    i=$((i + 1))
+  done
+  printf 'my-theme-%d' "$i"
+}
+
+# do_interactive_scaffold — TTY-driven scaffold: collects slug/name/image/
+# palette/greetings from prompts, then invokes do_scaffold. On Ctrl+C any
+# partially created theme directory is removed.
+# After success, exports THEME_SLUG so the caller continues into install.
+do_interactive_scaffold() {
+  local INTERACTIVE_DIR=""
+  # shellcheck disable=SC2064
+  trap 'if [ -n "$INTERACTIVE_DIR" ] && [ -d "$INTERACTIVE_DIR" ]; then rm -rf "$INTERACTIVE_DIR"; fi; echo; echo "aborted."; exit 130' INT
+
+  echo
+  echo "== Create new theme =="
+  echo "(press Enter at any prompt to accept the default shown in [brackets])"
+  echo
+
+  # 1) slug
+  local default_slug
+  default_slug="$(next_default_slug)"
+  local slug="" attempts=0
+  while [ "$attempts" -lt 3 ]; do
+    printf 'Slug (kebab-case) [%s]: ' "$default_slug"
+    read -r slug || slug=""
+    # trim
+    slug="${slug#"${slug%%[![:space:]]*}"}"
+    slug="${slug%"${slug##*[![:space:]]}"}"
+    [ -z "$slug" ] && slug="$default_slug"
+    if [[ "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [[ "$slug" != _* ]]; then
+      break
+    fi
+    echo "  invalid slug. must match ^[a-z0-9][a-z0-9-]*$"
+    attempts=$((attempts + 1))
+    slug=""
+  done
+  if [ -z "$slug" ]; then
+    echo "ERROR: too many invalid slug inputs." >&2
+    exit 2
+  fi
+  if [ -d "$HERE/themes/$slug" ]; then
+    echo "ERROR: themes/$slug already exists. Pick another slug or delete it first." >&2
+    exit 1
+  fi
+
+  # 2) display name
+  local default_name name
+  default_name="$(slug_to_title "$slug")"
+  printf 'Display name [%s]: ' "$default_name"
+  read -r name || name=""
+  name="${name#"${name%%[![:space:]]*}"}"
+  name="${name%"${name##*[![:space:]]}"}"
+  [ -z "$name" ] && name="$default_name"
+
+  # 3) image path (optional)
+  local img=""
+  printf 'Image path (optional, drag-drop OK) []: '
+  read -r img || img=""
+  if [ -n "$img" ]; then
+    img="$(normalize_user_path "$img")"
+    if [ -n "$img" ] && [ ! -f "$img" ]; then
+      echo "  warning: image not found — skipping."
+      img=""
+    fi
+  fi
+
+  # 4) palette
+  echo "Palettes:"
+  local -a PRESET_NAMES=()
+  local idx=0 p
+  while IFS= read -r p; do
+    [ -z "$p" ] && continue
+    idx=$((idx + 1))
+    PRESET_NAMES+=("$p")
+    printf '  %d) %s\n' "$idx" "$p"
+  done < <(list_presets)
+  local palette_in palette="teal-cyber"
+  local pal_attempts=0
+  while [ "$pal_attempts" -lt 2 ]; do
+    printf 'Palette [teal-cyber]: '
+    read -r palette_in || palette_in=""
+    palette_in="${palette_in#"${palette_in%%[![:space:]]*}"}"
+    palette_in="${palette_in%"${palette_in##*[![:space:]]}"}"
+    if [ -z "$palette_in" ]; then
+      palette="teal-cyber"
+      break
+    fi
+    if [[ "$palette_in" =~ ^[0-9]+$ ]]; then
+      if [ "$palette_in" -ge 1 ] && [ "$palette_in" -le "${#PRESET_NAMES[@]}" ]; then
+        palette="${PRESET_NAMES[$((palette_in - 1))]}"
+        break
+      fi
+    elif [ -f "$HERE/themes/_presets/$palette_in.json" ]; then
+      palette="$palette_in"
+      break
+    fi
+    echo "  invalid palette. falling back to teal-cyber."
+    palette="teal-cyber"
+    pal_attempts=$((pal_attempts + 1))
+    break
+  done
+
+  # 5) greetings
+  echo "Greetings (one per line, empty line to finish; press Enter to use stock defaults):"
+  local tmp_greet
+  tmp_greet="$(mktemp -t cli-theme-greet.XXXXXX)"
+  INTERACTIVE_DIR="$tmp_greet"  # ensure trap cleans tmp file too (handled by clean below)
+  local line
+  local first=1
+  while IFS= read -r line; do
+    # trim
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [ -z "$line" ] && break
+    printf '%s\n' "$line" >> "$tmp_greet"
+    first=0
+  done
+  local greetings_arg=""
+  if [ "$first" -eq 0 ] && [ -s "$tmp_greet" ]; then
+    greetings_arg="$tmp_greet"
+  elif [ -f "$HERE/claude/stock-greetings.txt" ]; then
+    greetings_arg="$HERE/claude/stock-greetings.txt"
+  fi
+
+  # wire into do_scaffold
+  SCAFFOLD_SLUG="$slug"
+  SCAFFOLD_NAME="$name"
+  SCAFFOLD_PALETTE="$palette"
+  SCAFFOLD_IMAGE="$img"
+  SCAFFOLD_GREETINGS="$greetings_arg"
+  SCAFFOLD_FORCE=0
+
+  INTERACTIVE_DIR="$HERE/themes/$slug"
+  echo
+  echo "Creating theme '$slug' and installing..."
+  do_scaffold
+  # success -> disarm cleanup
+  rm -f "$tmp_greet" 2>/dev/null || true
+  INTERACTIVE_DIR=""
+  trap - INT
+
+  # hand off to install flow
+  THEME_SLUG="$slug"
+}
+
 if [ "$ACTION" = "scaffold" ]; then
   do_scaffold
   exit 0
@@ -510,17 +660,28 @@ if [ -z "$THEME_SLUG" ]; then
     printf '  %d) %s — %s\n' "$i" "$slug" "$name"
   done < <(list_themes)
   if [ "$i" -eq 0 ]; then
-    echo "ERROR: no themes found under themes/" >&2
-    exit 1
+    echo "(no themes under themes/ yet — pick 'n' to create one.)"
   fi
-  printf 'Pick a theme [1-%d]: ' "$i"
+  echo "  n) Create new theme"
+  echo "  q) Quit"
+  printf 'Pick a theme [1-%d / n / q]: ' "$i"
   read -r pick
-  if ! [[ "$pick" =~ ^[0-9]+$ ]] || [ "$pick" -lt 1 ] || [ "$pick" -gt "$i" ]; then
-    echo "ERROR: invalid selection: $pick" >&2
-    exit 2
-  fi
-  THEME_SLUG="${SLUGS[$((pick - 1))]}"
-  echo "Selected: $THEME_SLUG"
+  case "$pick" in
+    q|Q)
+      exit 0
+      ;;
+    n|N)
+      do_interactive_scaffold
+      ;;
+    *)
+      if ! [[ "$pick" =~ ^[0-9]+$ ]] || [ "$pick" -lt 1 ] || [ "$pick" -gt "$i" ]; then
+        echo "ERROR: invalid selection: $pick" >&2
+        exit 2
+      fi
+      THEME_SLUG="${SLUGS[$((pick - 1))]}"
+      echo "Selected: $THEME_SLUG"
+      ;;
+  esac
 fi
 
 # ---- validation --------------------------------------------------------
