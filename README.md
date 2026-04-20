@@ -4,25 +4,34 @@ Windows Terminal + Claude Code를 한 테마로 동시에 꾸미기 위한 설�
 팔레트, ASCII 배너, 인사말, slash command, output style을 테마 하나에 모아
 `install.sh --theme=<slug>` 한 줄로 적용·해제·교체한다.
 
-## 30초 퀵스타트
+## 3단계로 시작
+
+1. 이 저장소를 받는다 (`git clone ...` 또는 ZIP 다운로드 후 압축 해제).
+2. 워크스페이스 루트의 **`apply.bat`을 더블클릭** (또는 Git Bash에서 `bash install.sh`).
+3. 메뉴에서 `n) Create new theme` 선택 → 이미지 경로 붙여넣기 → 끝.
+
+끝나면 Windows Terminal을 완전히 재시작하고, Claude Code 새 세션에서 `/config`
+→ Output styles에서 새로 만든 slug 선택 → `/<slug>` 입력으로 확인.
+
+## 대안: 이미지 하나만 들고 가는 법
+
+scaffold 메뉴를 거치지 않고 폴더만 만들어 넣어도 된다.
 
 ```bash
-git clone https://github.com/<your-account>/cli-theme-kit.git
-cd cli-theme-kit
-bash install.sh --scaffold=my-char --name="My Char" --palette=teal-cyber
+mkdir themes/my-char
+cp ~/Pictures/my-char.png themes/my-char/background.png
 bash install.sh --theme=my-char
-# Windows Terminal 재시작 → Claude Code 새 세션 → /config → output-style my-char → /my-char
 ```
 
-위 4줄이면 "내 캐릭터" 테마(이름·팔레트·배너·인사말·슬래시 커맨드·output
-style·Windows Terminal 컬러 스킴)가 전부 생성·적용된다. 이미지까지 걸고 싶다면
-`--image=~/Pictures/my-char.png`를, 인사말을 직접 쓰고 싶다면
-`--greetings="안녕;또 왔네"` 또는 파일 경로를 추가하면 된다.
+테마에 필요한 나머지 파일(theme.json, scheme.json, 배너 등)은 install.sh가
+기본값으로 자동 생성한다. 생성 로그에 `auto-generated: ...` 줄이 뜬다.
+이미 만들어둔 파일은 절대 덮어쓰지 않는다.
 
 ## 요구사항
 
+- **[Git for Windows](https://git-scm.com/)** — `apply.bat`이 Git Bash를 자동
+  탐색한다. Git Bash에서 직접 `bash install.sh`를 돌려도 된다.
 - Windows 11 + [Windows Terminal](https://aka.ms/terminal)
-- Git Bash (Git for Windows 포함)
 - [`jq`](https://jqlang.github.io/jq/) — `choco install jq` / `scoop install jq` / `winget install jqlang.jq`
 - PowerShell (Windows 기본 포함)
 - [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) (설치 후 1회 이상 실행해 `~/.claude/`가 생성된 상태)
@@ -54,6 +63,20 @@ bash install.sh --help                   # 사용법
 
 원본 JSON: `themes/_presets/<preset>.json`. 새 프리셋을 추가하고 싶으면 파일을
 하나 더 떨어뜨리기만 하면 `install.sh --help`의 목록에도 자동 등장한다.
+
+## 고급: CLI 플래그로 한 방에
+
+인터랙티브 메뉴 대신 4줄로 끝내고 싶다면:
+
+```bash
+git clone https://github.com/<your-account>/cli-theme-kit.git
+cd cli-theme-kit
+bash install.sh --scaffold=my-char --name="My Char" --palette=teal-cyber
+bash install.sh --theme=my-char
+```
+
+이미지까지 걸려면 `--image=~/Pictures/my-char.png`, 인사말은
+`--greetings="안녕;또 왔네"` 또는 파일 경로를 추가.
 
 ## `--scaffold` 플래그 레퍼런스
 
@@ -188,7 +211,6 @@ jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json \
 
 ## 향후 과제
 
-- 대화형 scaffold 프롬프트 (TTY)
 - `curl | bash` 원격 설치 원라이너 (v2)
 - `uninstall.sh` — 깔끔한 테마 제거
 - `bash validate-theme.sh themes/<slug>` — 테마 구조 검증 CLI
