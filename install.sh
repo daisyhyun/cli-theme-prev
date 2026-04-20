@@ -231,4 +231,9 @@ echo "- slash cmd    : ~/.claude/commands/$THEME_SLUG.md    (run: /$THEME_SLUG)"
 echo "- statusline   : ~/.claude/cli-theme-kit/$THEME_SLUG/statusline.sh"
 echo "- terminal     : scheme '$SCHEME_NAME' applied"
 echo
-echo "Next: restart Windows Terminal, open a new Claude Code session, '/config' -> Output style -> $THEME_SLUG"
+echo "Next steps to activate:"
+echo "  1) Close ALL Windows Terminal tabs and reopen — confirms the new scheme and background."
+echo "  2) Start a fresh Claude Code session. Inside Claude, run '/config' -> Output styles -> select '$THEME_SLUG'."
+echo "  3) In the chat, type '/$THEME_SLUG' — the banner and a greeting line should render."
+echo
+echo "Tip: statusline reads theme.json live. Edit themes/$THEME_SLUG/theme.json and rerun install.sh to re-bake the copied theme."

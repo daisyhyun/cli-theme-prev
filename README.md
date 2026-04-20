@@ -31,11 +31,25 @@ bash install.sh --list     # 테마 목록만 출력
 bash install.sh --help     # 사용법
 ```
 
-설치 후:
+### 설치 후 활성화 (3단계)
 
-- Windows Terminal 재시작
-- Claude Code 새 세션 (`/config` → Output style → `<slug>`로 전환 가능)
-- `/`<slug>` 슬래시 커맨드 사용 가능
+설치 스크립트가 파일은 배치했지만, 실제로 테마를 "켜는" 것은 사용자 쪽에서
+다음 3단계를 밟아야 한다. 왜 필요한지와 함께 정리:
+
+1. **Windows Terminal을 완전히 종료하고 재시작** — WT는 실행 중 `settings.json`
+   변경을 일부만 반영한다. 새 컬러 스킴과 배경 이미지를 확실히 보려면 모든
+   탭을 닫고 다시 열어야 한다.
+2. **Claude Code 새 세션 시작** → 프롬프트에서 `/config` 실행 → **Output
+   styles** 메뉴에서 `<slug>` 선택. Output style은 Claude가 응답하는 톤/포맷을
+   바꾸는 것으로, slash command와는 별개 개념이다. `/config`는 Claude 프롬프트
+   안에서만 유효한 명령.
+3. **슬래시 커맨드 동작 확인** — 같은 Claude 세션에서 `/<slug>` 입력. 예: `/default-dark`.
+   배너 ASCII와 인사말 한 줄이 뜨면 정상. 이건 테마가 제공하는 "welcome"
+   트리거이며 반복 호출 가능.
+
+**팁**: statusline은 재설치 없이도 `themes/<slug>/theme.json`의 `palette` /
+`statusline` 블록만 고치면 즉시 반영된다 (런타임 로드). 다른 테마 자산(배너,
+인사말, 커맨드 템플릿)을 바꾸려면 `bash install.sh --theme=<slug>` 재실행.
 
 ## 적용 범위
 
