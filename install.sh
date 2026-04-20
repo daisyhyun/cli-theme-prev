@@ -573,7 +573,11 @@ do_interactive_scaffold() {
     [ -z "$p" ] && continue
     idx=$((idx + 1))
     PRESET_NAMES+=("$p")
-    printf '  %d) %s\n' "$idx" "$p"
+    if [ "$p" = "teal-cyber" ]; then
+      printf '  %d) %s  (default)\n' "$idx" "$p"
+    else
+      printf '  %d) %s\n' "$idx" "$p"
+    fi
   done < <(list_presets)
   local palette_in palette="teal-cyber"
   local pal_attempts=0
@@ -667,24 +671,37 @@ if [ -z "$THEME_SLUG" ]; then
   fi
   echo "  n) Create new theme"
   echo "  q) Quit"
-  printf 'Pick a theme [1-%d / n / q]: ' "$i"
-  read -r pick
-  case "$pick" in
-    q|Q)
-      exit 0
-      ;;
-    n|N)
-      do_interactive_scaffold
-      ;;
-    *)
-      if ! [[ "$pick" =~ ^[0-9]+$ ]] || [ "$pick" -lt 1 ] || [ "$pick" -gt "$i" ]; then
-        echo "ERROR: invalid selection: $pick" >&2
-        exit 2
-      fi
-      THEME_SLUG="${SLUGS[$((pick - 1))]}"
-      echo "Selected: $THEME_SLUG"
-      ;;
-  esac
+  pick_attempts=0
+  while [ "$pick_attempts" -lt 3 ]; do
+    printf 'Pick a theme [1-%d / n / q]: ' "$i"
+    if ! read -r pick; then
+      pick=""
+    fi
+    case "$pick" in
+      q|Q)
+        exit 0
+        ;;
+      n|N)
+        do_interactive_scaffold
+        break
+        ;;
+      *)
+        if [[ "$pick" =~ ^[0-9]+$ ]] && [ "$pick" -ge 1 ] && [ "$pick" -le "$i" ]; then
+          THEME_SLUG="${SLUGS[$((pick - 1))]}"
+          echo "Selected: $THEME_SLUG"
+          break
+        fi
+        pick_attempts=$((pick_attempts + 1))
+        if [ "$pick_attempts" -lt 3 ]; then
+          echo "  Invalid choice. Please enter 1/2/.../n/q" >&2
+        fi
+        ;;
+    esac
+  done
+  if [ -z "$THEME_SLUG" ]; then
+    echo "ERROR: too many invalid selections." >&2
+    exit 2
+  fi
 fi
 
 # ---- validation --------------------------------------------------------
