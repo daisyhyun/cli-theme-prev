@@ -687,9 +687,14 @@ if [ -z "$THEME_SLUG" ]; then
   fi
   echo "  n) Create new theme"
   echo "  q) Quit"
+  if [ "$i" -ge 1 ]; then
+    VALID_RANGE="1-$i / n / q"
+  else
+    VALID_RANGE="n / q"
+  fi
   pick_attempts=0
   while [ "$pick_attempts" -lt 3 ]; do
-    printf 'Pick a theme [1-%d / n / q]: ' "$i"
+    printf 'Pick a theme [%s]: ' "$VALID_RANGE"
     if ! read -r pick; then
       pick=""
     fi
@@ -709,7 +714,7 @@ if [ -z "$THEME_SLUG" ]; then
         fi
         pick_attempts=$((pick_attempts + 1))
         if [ "$pick_attempts" -lt 3 ]; then
-          echo "  Invalid choice. Please enter 1/2/.../n/q" >&2
+          echo "  Invalid choice. Please enter $VALID_RANGE" >&2
         fi
         ;;
     esac
