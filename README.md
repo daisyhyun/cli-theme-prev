@@ -217,7 +217,7 @@ jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json \
    - 예: `git remote add origin <YOUR-FORK-URL> && git push -u origin main`
 2. `README.md` 내 모든 `<YOUR-FORK-URL>` 플레이스홀더를 실제 clone URL로 치환 — `grep -n '<YOUR-FORK-URL>' README.md` 결과 전부 교체.
    - 예: `git clone <YOUR-FORK-URL>`
-3. [`LICENSE`](LICENSE)와 [`THEME_LICENSE_NOTES.md`](THEME_LICENSE_NOTES.md)를 본인 맥락에 맞게 확인.
+3. [`LICENSE`](LICENSE)의 `Copyright (c) 2026 hyeon` 줄을 본인 이름/조직으로 교체하고, [`THEME_LICENSE_NOTES.md`](THEME_LICENSE_NOTES.md)의 라이선스 주의사항을 본인 배포 맥락에 맞게 검토.
 4. (선택) 프로젝트 이름/스크린샷을 본인 스타일로 수정.
 
 fork 없이 "GitHub Releases" 또는 "Code → Download ZIP"만으로도 모든 기능(메뉴 scaffold, permissive, apply.bat)이 동작한다.
