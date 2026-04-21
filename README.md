@@ -69,7 +69,7 @@ bash install.sh --help                   # 사용법
 인터랙티브 메뉴 대신 4줄로 끝내고 싶다면:
 
 ```bash
-git clone https://github.com/<your-account>/cli-theme-kit.git
+git clone <YOUR-FORK-URL>
 cd cli-theme-kit
 bash install.sh --scaffold=my-char --name="My Char" --palette=teal-cyber
 bash install.sh --theme=my-char
@@ -214,9 +214,9 @@ jq 'del(.statusLine)' ~/.claude/settings.json > /tmp/s.json \
 이 키트를 본인 저장소로 배포할 때 한 번만 손대면 되는 자리들:
 
 1. 이 저장소를 GitHub에 **fork** 하거나 새 repo로 push.
-   - 예: `git remote add origin https://github.com/<your-handle>/cli-theme-kit.git && git push -u origin main`
-2. `README.md` 상단 "3단계로 시작"의 `<YOUR-FORK-URL>` 문자열을 실제 clone URL로 치환.
-   - 예: `git clone https://github.com/<your-handle>/cli-theme-kit.git`
+   - 예: `git remote add origin <YOUR-FORK-URL> && git push -u origin main`
+2. `README.md` 내 모든 `<YOUR-FORK-URL>` 플레이스홀더를 실제 clone URL로 치환 — `grep -n '<YOUR-FORK-URL>' README.md` 결과 전부 교체.
+   - 예: `git clone <YOUR-FORK-URL>`
 3. [`LICENSE`](LICENSE)와 [`THEME_LICENSE_NOTES.md`](THEME_LICENSE_NOTES.md)를 본인 맥락에 맞게 확인.
 4. (선택) 프로젝트 이름/스크린샷을 본인 스타일로 수정.
 
