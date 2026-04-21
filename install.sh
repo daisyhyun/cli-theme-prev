@@ -363,6 +363,7 @@ ensure_theme_files() {
   # Hint for permissive drop: tell the user where to tweak auto-generated values.
   if [ "$generated" -eq 1 ]; then
     echo "Tip: 자동 생성된 값을 바꾸려면 themes/$slug/ 아래 파일을 편집하세요. (edit files under themes/$slug/ to customize defaults)"
+    echo "  e.g. themes/$slug/theme.json -> 'display' 필드로 표시 이름 변경 (edit 'display' in theme.json to rename)"
   fi
 }
 
