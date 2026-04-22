@@ -6,7 +6,7 @@ Windows Terminal + Claude Code를 한 테마로 동시에 꾸미기 위한 설�
 
 ## 3단계로 시작
 
-1. 이 저장소를 로컬에 준비한다 — GitHub에서 **"Code → Download ZIP"** 후 압축 해제, 또는 `git clone <YOUR-FORK-URL>` (아래 "공개 배포 체크리스트" 참고).
+1. 이 저장소를 로컬에 준비한다 — GitHub에서 **"Code → Download ZIP"** 후 압축 해제, 또는 `git clone https://github.com/daisyhyun/cli-theme-prev.git`.
 2. 워크스페이스 루트의 **`apply.bat`을 더블클릭** (또는 Git Bash에서 `bash install.sh`).
 3. 메뉴에서 `n) Create new theme` 선택 → 이미지 경로 붙여넣기 → 끝.
 
@@ -69,7 +69,7 @@ bash install.sh --help                   # 사용법
 인터랙티브 메뉴 대신 4줄로 끝내고 싶다면:
 
 ```bash
-git clone <YOUR-FORK-URL>
+git clone https://github.com/daisyhyun/cli-theme-prev.git cli-theme-kit
 cd cli-theme-kit
 bash install.sh --scaffold=my-char --name="My Char" --palette=teal-cyber
 bash install.sh --theme=my-char
